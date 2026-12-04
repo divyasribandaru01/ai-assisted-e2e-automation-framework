@@ -1,5 +1,3 @@
-# [Copilot] Drafted with generate-feature-file.prompt.md, then edited by hand.
-
 @ui @checkout
 Feature: Shopping cart and checkout
   As a logged-in shopper

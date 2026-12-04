@@ -3,10 +3,6 @@ package com.aiqa.pages;
 import com.aiqa.config.ConfigReader;
 import org.openqa.selenium.By;
 
-/**
- * [Copilot] Generated with .github/prompts/generate-page-object.prompt.md
- * by pasting the login form HTML. Accepted as-is after checking locators in DevTools.
- */
 public class LoginPage extends BasePage {
 
     private final By usernameInput = By.id("user-name");

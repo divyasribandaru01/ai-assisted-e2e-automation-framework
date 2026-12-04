@@ -14,10 +14,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * [Copilot] Generated from checkout.feature with Copilot Chat. Reviewed: Copilot compared
- * prices as doubles with assertEquals(a, b); added a 0.001 delta to avoid float errors.
- */
 public class CheckoutSteps {
 
     private InventoryPage inventoryPage;

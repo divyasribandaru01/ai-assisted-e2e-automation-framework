@@ -8,14 +8,6 @@ import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.Matchers.*;
 
-/**
- * CRUD tests for https://jsonplaceholder.typicode.com/posts
- *
- * [Copilot] Generated with .github/prompts/generate-api-test.prompt.md.
- * Reviewed: Copilot asserted that a created post can then be fetched with GET; that is
- * false for this fake API (writes are not persisted), so that check was removed and
- * documented in AI_USAGE.md as a "hallucination caught in review".
- */
 public class PostsApiTest extends ApiBaseTest {
 
     @Test(groups = {"api", "smoke"}, description = "GET all posts returns 100 posts")

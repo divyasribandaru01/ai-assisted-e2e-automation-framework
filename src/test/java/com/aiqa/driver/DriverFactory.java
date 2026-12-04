@@ -11,16 +11,6 @@ import org.openqa.selenium.firefox.FirefoxOptions;
 
 import java.time.Duration;
 
-/**
- * ThreadLocal WebDriver so scenarios can run in parallel safely.
- * Selenium Manager (built into Selenium 4.6+) downloads the right driver binary,
- * so no WebDriverManager dependency is needed.
- *
- * [Copilot] Skeleton suggested by Copilot Chat ("ThreadLocal driver factory for chrome,
- * firefox, edge with headless flag"). Reviewed: Copilot used the old "--headless" flag
- * for Chrome; changed to "--headless=new" and added the password-manager pop-up fix
- * that otherwise breaks the SauceDemo checkout flow.
- */
 public final class DriverFactory {
 
     private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();

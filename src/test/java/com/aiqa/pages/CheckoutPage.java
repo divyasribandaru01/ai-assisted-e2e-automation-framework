@@ -2,11 +2,6 @@ package com.aiqa.pages;
 
 import org.openqa.selenium.By;
 
-/**
- * Covers all three checkout screens (info -> overview -> complete).
- *
- * [Copilot] Generated with generate-page-object.prompt.md from the three page HTMLs.
- */
 public class CheckoutPage extends BasePage {
 
     // Step 1 - your information

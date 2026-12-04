@@ -4,14 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-/**
- * Reads config.properties once. A -D system property (e.g. -Dbrowser=firefox)
- * always wins over the file value, so CI can override anything.
- *
- * [Copilot] Generated from prompt: "singleton config reader for config.properties on
- * the test classpath, system properties override file values". Reviewed: added the
- * clear error when a key is missing instead of silently returning null.
- */
 public final class ConfigReader {
 
     private static final Properties PROPS = new Properties();

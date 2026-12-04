@@ -7,11 +7,6 @@ import org.openqa.selenium.support.ui.Select;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * [Copilot] Generated with generate-page-object.prompt.md. Reviewed: Copilot first built
- * the add-to-cart locator by product index; changed to a data-test id built from the
- * product name, which survives re-ordering of the product grid.
- */
 public class InventoryPage extends BasePage {
 
     private final By pageTitle   = By.cssSelector("[data-test='title']");

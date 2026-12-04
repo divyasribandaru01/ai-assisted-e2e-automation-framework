@@ -6,10 +6,6 @@ import org.testng.annotations.Test;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
-/**
- * Data-driven API tests. [Copilot] DataProvider rows suggested by Copilot inline
- * completion after writing the first row by hand.
- */
 public class UsersApiTest extends ApiBaseTest {
 
     @DataProvider(name = "users")

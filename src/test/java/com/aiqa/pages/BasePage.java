@@ -11,10 +11,6 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 import java.util.List;
 
-/**
- * Common wait-based actions. Every page extends this, so no page ever needs
- * Thread.sleep (rule given to Copilot in .github/copilot-instructions.md).
- */
 public abstract class BasePage {
 
     protected final WebDriver driver;

@@ -1,7 +1,3 @@
-# [Copilot] Scenarios drafted with .github/prompts/generate-feature-file.prompt.md
-# from the user story "As a shopper I want to log in so I can buy products".
-# Reviewed: removed one duplicate scenario, added the Scenario Outline.
-
 @ui @login
 Feature: Login
   As a shopper
