@@ -90,4 +90,22 @@ public class CheckoutSteps {
         Collections.sort(sorted);
         Assert.assertEquals(actual, sorted, "Prices are not in ascending order");
     }
+
+    @When("I remove {string} from the cart")
+    public void iRemoveFromTheCart(String product) {
+        cartPage.removeItem(product);
+    }
+
+    @Then("the cart should be empty")
+    public void theCartShouldBeEmpty() {
+        Assert.assertTrue(cartPage.isEmpty(), "Cart is not empty");
+    }
+
+    @Then("{string} should remain in the cart")
+    public void theProductShouldRemainInTheCart(String product) {
+        Assert.assertTrue(
+                cartPage.getItemNames().contains(product),
+                product + " is missing from the cart"
+        );
+    }
 }

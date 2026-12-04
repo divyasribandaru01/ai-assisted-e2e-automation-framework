@@ -54,3 +54,22 @@ In VS Code, run a prompt file from Copilot Chat by typing `/` and its name
 - AI made the boring parts (page objects, POJOs, step skeletons, CI YAML) much faster.
 - Repository instructions + prompt files gave far more consistent output than ad-hoc prompts.
 - Every AI suggestion still needs review: about 1 in 4 needed a change.
+
+## Real session log: "Remove item from cart" feature
+
+### Feature file (generate-feature-file prompt)
+- First answer was not valid Gherkin: no Feature: keyword, steps merged into one line.
+- Did not rescue existing steps ("signed in as a shopper" instead of "logged in as a standard user").
+- Background contradicteda scenario; positive scenario tagged @negative again. Fixed by hand.
+
+### CartPage methods (Copilot Chat)
+- removeItem(): correct first time (id built from product name, wait-based click).
+- isEmpty(): used findAll(), which waits and throws on an empty cart, so it could never return true. Fixed with driver.findElements().
+
+### Step definitions (Copilot Chat)
+- Asked for 3 missing steps in CheckoutSteps, reusing the cartPage field.
+- Correct first time: exact step text, no duplicate steps, clear assert messages.
+- Lesson: a precise prompt (files attached, constraints listed) gave a usable answer with no fixes.
+
+### Running the feature
+- Placeholder mismatch: <remaining product> vs <remaining_product> (Example header). Cucumber only substitutes exact matches; fixed to use one name everywhere.
