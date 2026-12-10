@@ -43,4 +43,5 @@ jobs:
           name: test-reports
           path: |
             target/cucumber-reports/
+            target/extent-reports/
             target/surefire-reports/

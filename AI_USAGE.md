@@ -48,3 +48,9 @@ In VS Code, run a prompt file from Copilot Chat by typing `/` and its name
 - Asked Copilot Chat to fix getItemNames(). Its fix caught the exception but threw it again. WebDriverWait does not retry on stale errors by default, so the test would still fail. It also returned an empty list straight away instead of waiting.
 - Fixed by hand: inside the wait, return null when the elements are stale or the list is empty, so the wait retries until the cart is ready.
 - Lesson: Copilot was good at diagnosing the error from the CI log, but its fix needed checking against how Selenium waits actually work.
+
+### Extent Reports (Copilot Chat)
+- **Asked:** Add an Extent Spark report to the Cucumber runner, with failure screenshots, and upload it in CI.
+- **Copilot gave:** the extentreports-cucumber7-adapter dependency, the adapter plugin in TestRunner, extent.properties, and the extra upload path in ci.yml.
+- **Review:** correct first time. Checked the plugin's trailing colon, kept the existing reports, and confirmed Hooks needed no change.
+- **Verified:** 21/21 passed; the Spark report shows 3 features, 11 scenarios, 53 steps; a deliberately failed scenario showed its screenshot in the report.
