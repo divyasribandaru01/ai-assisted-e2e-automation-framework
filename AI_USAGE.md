@@ -1,8 +1,6 @@
-# How GitHub Copilot Was Used in This Project
+# AI Initiative: GitHub Copilot in Test Automation
 
-This framework was built with **GitHub Copilot** (inline completions + Copilot Chat in
-IntelliJ / VS Code). This file records *where* AI was used, *how*, and *what a human
-changed after review* — AI output was never merged without being checked.
+GitHub Copilot is integrated into this framework and used in day-to-day test development: adding tests, reviewing code and debugging CI failures. Every suggestion is reviewed and tested before it is kept.
 
 ## 1. Setup that guides Copilot
 
@@ -17,12 +15,20 @@ changed after review* — AI output was never merged without being checked.
 In VS Code, run a prompt file from Copilot Chat by typing `/` and its name
 (e.g. `/generate-page-object`). In IntelliJ, open the file and paste it into Copilot Chat.
 
-## 2. Copilot session log: "Remove item from cart" feature
+## 2. How I use Copilot
+1. Attach the relevant classes and copilot-intructions.md to the chat.
+2. Give a precise prompt: What to build, what to reuse, what not to change.
+3. Review the answer against the project rules and Selenium behaviour.
+4. Run the tests locally.
+5. Log what Copilot produced and what I changed (below).
+6. Push; GitHub Actions re-runs all tests.
+
+## 3. Copilot session log: "Remove item from cart" feature
 
 ### Feature file (generate-feature-file prompt)
 - First answer was not valid Gherkin: no Feature: keyword, steps merged into one line.
 - Did not rescue existing steps ("signed in as a shopper" instead of "logged in as a standard user").
-- Background contradicteda scenario; positive scenario tagged @negative again. Fixed by hand.
+- Background contradicted a scenario; positive scenario tagged @negative again. Fixed by hand.
 
 ### CartPage methods (Copilot Chat)
 - removeItem(): correct first time (id built from product name, wait-based click).

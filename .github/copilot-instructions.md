@@ -27,7 +27,7 @@ End-to-end test automation framework.
 8. API tests use the shared `spec` from `ApiBaseTest` and Hamcrest matchers.
 9. Every test has a `description` and at least one group (`smoke`, `api`, `negative`, ...).
 10. Compare doubles with a delta: `Assert.assertEquals(actual, expected, 0.001)`.
-11. Add a short `[Copilot]` note in the class Javadoc saying what was generated and what you changed in review.
+11. Add a short `[Copilot]` note in the Javadoc only for code Copilot actually generated, saying what was generated and what you changed in review.
 
 ## Gherkin style
 - Business language, no CSS/IDs in steps.
