@@ -71,3 +71,12 @@ In VS Code, run a prompt file from Copilot Chat by typing `/` and its name
  - ExcelReader took the column count from each row, so a row with an empty last cell or an empty formatted row would return fewer values and TestNG would fail with a data provider mismatch. Changed it to use the header row's column count and skip fully blank rows.
  - Removed groups = {"smoke", "negative"}, which labelled every row as both, and an unused ConfigReader import.
 - **Verified:** 25/25 passed; 4 rows from LoginData.xlsx ran as 4 seperate tests (1 valid login, 3 error messages).
+
+### Retry analyzer for flaky tests (Copilot Chat)
+- **Asked:** Retry failed tests automatically: max retries from config (retry.count, default 1), a per-test counter (not static), a Log4j2 log line for every retry, applied to all tests through a listener without changing test classes.
+- **Copilot gave:** RetryAnalyzer (IRetryAnalyzer, instance counter, WARN log with attempt and failure reason), RetryListener (IAnnotationTransformer), retry.count=1, and the <listeners> block for testing.xml.
+- **Review:**
+ - The counter is per test (Copilot avoided the static-counter mistake).
+ - The requested default of 1 was not implemented: retry.count must exist in config.properties. It can be overridden with -Dretry.count=0 to switch retries off.
+ - Kept the retry log to the method name and failure only. Logging the test parameters would have written passwords from the Excel rows into the log; the Hooks line just above shows the scenario name.
+- **Verified:** Made the locked-out scenario fail on purpose. TestNG ran it twice: the first attempt was reported as skipped/ignored, the second as failed, and the log showed [Retry] ... attempt=1/1 with the assertion message. Reverted the change and the suite was green again.
