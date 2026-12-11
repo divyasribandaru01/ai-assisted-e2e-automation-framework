@@ -23,7 +23,7 @@ public class TestRunner extends AbstractTestNGCucumberTests {
 
     // Set parallel = true to run scenarios in parallel (driver is ThreadLocal, so it's safe)
     @Override
-    @DataProvider(parallel = false)
+    @DataProvider(parallel = true)
     public Object[][] scenarios() {
         return super.scenarios();
     }

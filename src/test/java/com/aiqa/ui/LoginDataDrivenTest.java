@@ -4,7 +4,6 @@ import com.aiqa.driver.DriverFactory;
 import com.aiqa.pages.InventoryPage;
 import com.aiqa.pages.LoginPage;
 import com.aiqa.utils.ExcelReader;
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -29,7 +28,7 @@ public class LoginDataDrivenTest {
         DriverFactory.quitDriver();
     }
 
-    @DataProvider(name = "loginData")
+    @DataProvider(name = "loginData", parallel = true)
     public Object[][] loginData() {
         String testDataPath = "src/test/resources/testdata/LoginData.xlsx";
         return ExcelReader.readSheet(testDataPath, "Login");

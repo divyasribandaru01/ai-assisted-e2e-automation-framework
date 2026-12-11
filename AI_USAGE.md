@@ -80,3 +80,11 @@ In VS Code, run a prompt file from Copilot Chat by typing `/` and its name
  - The requested default of 1 was not implemented: retry.count must exist in config.properties. It can be overridden with -Dretry.count=0 to switch retries off.
  - Kept the retry log to the method name and failure only. Logging the test parameters would have written passwords from the Excel rows into the log; the Hooks line just above shows the scenario name.
 - **Verified:** Made the locked-out scenario fail on purpose. TestNG ran it twice: the first attempt was reported as skipped/ignored, the second as failed, and the log showed [Retry] ... attempt=1/1 with the assertion message. Reverted the change and the suite was green again.
+
+### Parallel execution (Copilot Chat)
+- **Asked:** Run Cucumber scenarios and Excel rows in parallel (max 3 threads), keep the <test> blocks sequential, and review the code for thread-safety problems.
+- **Copilot gave:** @DataProvider(parallel = true) for the Cucumber scenarios() and the Excel loginData provider-thread-count="3" on the suite, and a thread-safety review (no static WebDriver, page objects or shared mutable state).
+- **Review:**
+ - Copilot suggested adding a scenarios() override, but TestRunner already had one with parallel = false, so the fix was flipping it to true instead of adding a duplicate method.
+ - Copilot's thread-safety review only covered the 5 attached files. I checked the rest myself: BasePage gets the driver from the ThreadLocal DriverFactory per page object, Cucumber creates new Hooks and step instances per scenario, and ConfigReader is read-only.
+- **Verified:** 25/25 passed on two runs; logs show TestNG-PoolService-1/2/3 starting scenarios and browsers at the same time. Suite time dropped from 3m02s to 1m14s (about 60% faster).
