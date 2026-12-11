@@ -63,3 +63,11 @@ In VS Code, run a prompt file from Copilot Chat by typing `/` and its name
   - Removing slf4j-simple also removed slf4j-api 2.x, so Maven picked an older 1.x version and SLF4J fell back to no-op ("StaticLoggerBinder" warning). Fixed by adding slf4j-api explicitly.
   - Changed the BasePage logger from BasePage.class to getClass() so each log line shows the real page (LoginPage, CartPage).
 - **Verified:** 21/21 passed; INFO logs in console and logs/automation.log; searched the log for the password - not present.
+
+### Excel data-driven login tests (Copilot Chat)
+- **Asked:** Read login test data from Excel (Apache POI) into a TestNG @DataProvider; one test that checks either the product page or the exact error message; handle empty cells.
+- **Copilot gave:** the poi-ooxml dependency, an ExcelReader utility (DataFormatter, try-with-resources, blank cells as ""), and LoginDataDrivenTest with @BeforeMethod/@AfterMethod(alwaysRun = true).
+- **Review fixes:**
+ - ExcelReader took the column count from each row, so a row with an empty last cell or an empty formatted row would return fewer values and TestNG would fail with a data provider mismatch. Changed it to use the header row's column count and skip fully blank rows.
+ - Removed groups = {"smoke", "negative"}, which labelled every row as both, and an unused ConfigReader import.
+- **Verified:** 25/25 passed; 4 rows from LoginData.xlsx ran as 4 seperate tests (1 valid login, 3 error messages).

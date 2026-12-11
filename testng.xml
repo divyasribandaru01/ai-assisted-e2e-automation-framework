@@ -7,6 +7,12 @@
         </classes>
     </test>
 
+    <test name="UI - Data-driven (Excel)">
+        <classes>
+            <class name="com.aiqa.ui.LoginDataDrivenTest"/>
+        </classes>
+    </test>
+
     <test name="API - REST Assured">
         <classes>
             <class name="com.aiqa.api.PostsApiTest"/>
