@@ -2,13 +2,14 @@ package com.aiqa.pages;
 
 import com.aiqa.config.ConfigReader;
 import com.aiqa.driver.DriverFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import java.time.Duration;
 import java.util.List;
@@ -30,7 +31,20 @@ public abstract class BasePage {
 
     protected void click(By locator) {
         log.info("Click: {}", locator);
-        wait.until(ExpectedConditions.elementToBeClickable(locator)).click();
+        // Stale-safe: find + click inside the wait; if the DOMre-renders, find it again
+        wait.until(driver -> {
+            try {
+                WebElement element = driver.findElement(locator);
+                if (!element.isDisplayed() || !element.isEnabled()) {
+                    return false;
+                }
+                element.click();
+                return true;
+            } catch (StaleElementReferenceException e) {
+                log.warn("Stale element on click, retrying: {}", locator);
+                return false;
+            }
+        });
     }
 
     protected void type(By locator, String text) {

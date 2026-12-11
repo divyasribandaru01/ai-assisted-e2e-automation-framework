@@ -70,7 +70,7 @@ In VS Code, run a prompt file from Copilot Chat by typing `/` and its name
 - **Review fixes:**
  - ExcelReader took the column count from each row, so a row with an empty last cell or an empty formatted row would return fewer values and TestNG would fail with a data provider mismatch. Changed it to use the header row's column count and skip fully blank rows.
  - Removed groups = {"smoke", "negative"}, which labelled every row as both, and an unused ConfigReader import.
-- **Verified:** 25/25 passed; 4 rows from LoginData.xlsx ran as 4 seperate tests (1 valid login, 3 error messages).
+- **Verified:** 25/25 passed; 4 rows from LoginData.xlsx ran as 4 separate tests (1 valid login, 3 error messages).
 
 ### Retry analyzer for flaky tests (Copilot Chat)
 - **Asked:** Retry failed tests automatically: max retries from config (retry.count, default 1), a per-test counter (not static), a Log4j2 log line for every retry, applied to all tests through a listener without changing test classes.
@@ -88,3 +88,19 @@ In VS Code, run a prompt file from Copilot Chat by typing `/` and its name
  - Copilot suggested adding a scenarios() override, but TestRunner already had one with parallel = false, so the fix was flipping it to true instead of adding a duplicate method.
  - Copilot's thread-safety review only covered the 5 attached files. I checked the rest myself: BasePage gets the driver from the ThreadLocal DriverFactory per page object, Cucumber creates new Hooks and step instances per scenario, and ConfigReader is read-only.
 - **Verified:** 25/25 passed on two runs; logs show TestNG-PoolService-1/2/3 starting scenarios and browsers at the same time. Suite time dropped from 3m02s to 1m14s (about 60% faster).
+- **CI:** tests 35.98s -> 31.54s (about 12%). The smaller gain is because headless scenarios are already short (2-3 s), so JVM, Cucumber and browser start-up costs dominate.
+
+### Multiple environments (qa/uat)
+- **Copilot generated:** ConfigReader that loads shared settings from config.properties and environment settings from environments/<env>.properties(selected with -Denv,default qa).Lookup order:system property -> environment file -> shared file. Clear error if a properties file is missing. Also the -Denv Surefire setting and the env choice input in ci.yml, with a fallback to qa for push runs (handled correctly).
+- **My review fixes:**
+ - Start-up log now prints env.name from the loaded file, so it shows which file was actually used.
+ - CI inputs passed through env: variables instead of directly in run: (prevents script injection).
+ - Removed the unused getActiveEnvironment() method.
+- **Verified:** default (qa) 25/25 passed; -Denv=uat@smoke BUILD SUCCESS; -Denv=prod fails with Environment properties file not found: environments/prod.properties (active env='prod')".
+
+### Parallel flake-StaleElementReferenceException
+- **Found by:** retry log showed StaleElementReferenceException in a parallel run (Retries: 1).
+- **Root cause (stack trace):** CheckoutSteps.iRemoveFromTheCart -> CartPage.removeItem ->BasePage.click. The page re-rendered between the wait and the click.
+- **Copilot's answers:** version 1 kept .click() outside the wait, so it would not fix the bug (rejected). Version 2 did find + click inside the wait (correct).
+- **My review fixes:** try/catch instead of wait.ignoring() (which changes the shared wait for the whole page); added a WARN log; imports instead of full class names.
+- **Verified:** 2 parallel runs, 25/25, no retries

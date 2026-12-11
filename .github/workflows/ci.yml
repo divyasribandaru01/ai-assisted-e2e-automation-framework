@@ -2,15 +2,23 @@ name: E2E Tests
 
 on:
   push:
-    branches: [main, master ]
+    branches: [ main, master ]
   pull_request:
-    branches: [main, master ]
+    branches: [ main, master ]
   workflow_dispatch:
     inputs:
       tags:
         description: "Cucumber tags to run (e.g. @smoke)"
         required: false
         default: ""
+      env:
+        description: "Test environment"
+        required: true
+        default: "qa"
+        type: choice
+        options:
+         - qa
+         - uat
 
 jobs:
   test:
@@ -28,12 +36,15 @@ jobs:
           cache: maven
 
       - name: Run tests (headless Chrome)
+        env:
+          ENV_INPUT: ${{github.event.inputs.env}}
+          TAGS: ${{ github.event.inputs.tags }}
         run: |
-          TAGS="${{ github.event.inputs.tags }}"
+          ENV="${ENV_INPUT:-qa}"
           if [ -n "$TAGS" ]; then
-            mvn -B test -Dheadless=true -Dcucumber.filter.tags="$TAGS"
+            mvn -B test -Denv="$ENV" -Dheadless=true -Dcucumber.filter.tags="$TAGS"
           else
-            mvn -B test -Dheadless=true
+            mvn -B test -Denv="$ENV" -Dheadless=true
           fi
 
       - name: Upload reports
@@ -44,5 +55,5 @@ jobs:
           path: |
             target/cucumber-reports/
             target/extent-reports/
-            target/surefire-reports/\
+            target/surefire-reports/
             logs/
