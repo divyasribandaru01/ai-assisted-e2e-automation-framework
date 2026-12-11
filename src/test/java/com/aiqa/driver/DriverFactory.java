@@ -8,18 +8,23 @@ import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.time.Duration;
 
 public final class DriverFactory {
+    private static final Logger LOGGER = LogManager.getLogger(DriverFactory.class);
 
     private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
 
-    private DriverFactory() { }
+    private DriverFactory() {
+    }
 
     public static void initDriver() {
         String browser = ConfigReader.get("browser").toLowerCase();
         boolean headless = ConfigReader.getBoolean("headless");
+        LOGGER.info("Starting {} browser; headless: {}", browser, headless);
 
         WebDriver driver = switch (browser) {
             case "firefox" -> {
@@ -59,6 +64,7 @@ public final class DriverFactory {
     public static void quitDriver() {
         WebDriver driver = DRIVER.get();
         if (driver != null) {
+            LOGGER.info("Quitting WebDriver");
             driver.quit();
             DRIVER.remove();
         }

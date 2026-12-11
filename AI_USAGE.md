@@ -54,3 +54,12 @@ In VS Code, run a prompt file from Copilot Chat by typing `/` and its name
 - **Copilot gave:** the extentreports-cucumber7-adapter dependency, the adapter plugin in TestRunner, extent.properties, and the extra upload path in ci.yml.
 - **Review:** correct first time. Checked the plugin's trailing colon, kept the existing reports, and confirmed Hooks needed no change.
 - **Verified:** 21/21 passed; the Spark report shows 3 features, 11 scenarios, 53 steps; a deliberately failed scenario showed its screenshot in the report.
+
+### Log4j2 logging (Copilot Chat)
+- **Asked:** Add Log4j2 with console + qrolling file logs, INFO logs in DriverFactory, BasePage and Hooks, no password values in logs.
+- **Copilot gave:** log4j-api/core/slf4j2-impl dependencies, log4j2.xml (console + rolling file), logger lines, .gitignore and CI upload changes.
+- **Review fixes:**
+  - Copilot's code samples for DriverFactory, BasePage and Hooks were simplified skeletons ("existing code unchanged"); pasting them would have overwritten working code, so I added only the log lines into the existing methods.
+  - Removing slf4j-simple also removed slf4j-api 2.x, so Maven picked an older 1.x version and SLF4J fell back to no-op ("StaticLoggerBinder" warning). Fixed by adding slf4j-api explicitly.
+  - Changed the BasePage logger from BasePage.class to getClass() so each log line shows the real page (LoginPage, CartPage).
+- **Verified:** 21/21 passed; INFO logs in console and logs/automation.log; searched the log for the password - not present.

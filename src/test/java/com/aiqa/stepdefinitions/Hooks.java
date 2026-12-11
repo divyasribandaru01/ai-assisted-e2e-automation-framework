@@ -6,11 +6,16 @@ import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 
 public class Hooks {
+    private static final Logger LOGGER = LogManager.getLogger(Hooks.class);
 
     @Before("@ui")
-    public void setUp() {
+    public void setUp(Scenario scenario) {
+        LOGGER.info("Starting scenario: {}", scenario.getName());
         DriverFactory.initDriver();
     }
 
@@ -23,6 +28,7 @@ public class Hooks {
                 scenario.attach(png, "image/png", scenario.getName());
             }
         } finally {
+            LOGGER.info("Scenario '{}' finished: {}", scenario.getName(), scenario.getStatus());
             DriverFactory.quitDriver();
         }
     }
