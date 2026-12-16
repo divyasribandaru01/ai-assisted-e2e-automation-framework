@@ -14,7 +14,8 @@ End-to-end test automation framework.
 - `src/test/java/com/aiqa/stepdefinitions` – Cucumber step definitions (no locators here)
 - `src/test/java/com/aiqa/api` – API tests (extend `ApiBaseTest`) and POJOs
 - `src/test/resources/features` – Gherkin `.feature` files
-- `src/test/resources/config.properties` – all URLs, users, timeouts
+- `src/test/resources/config.properties` – shared settings (browser, headless, waits, retry count)
+- `src/test/resources/environments/<env>.properties` - URLs and users per environment (qa, uat), selected with '-Denv'
 
 ## Rules Copilot must follow
 1. **Never** use `Thread.sleep`. Use the wait helpers in `BasePage`.
