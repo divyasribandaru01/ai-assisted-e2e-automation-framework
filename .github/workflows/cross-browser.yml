@@ -32,6 +32,11 @@ jobs:
           java-version: "17"
           cache: maven
 
+      # Edge can freeze for 30+ seconds on its first start on a new machine
+      - name: Warm up Edge
+        if: matrix.browser == 'edge'
+        run: time timeout 120 microsoft-edge --headless=new --no-sandbox --disable-dev-shm-usage --dump-dom about:blank || true
+
       - name: Run tests (headless ${{ matrix.browser }})
         run: mvn -B test -Dheadless=true -Dbrowser=${{ matrix.browser }}
 
