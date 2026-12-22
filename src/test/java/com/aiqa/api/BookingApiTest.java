@@ -28,7 +28,8 @@ public class BookingApiTest extends ApiBaseTest {
         bookingSpec = new RequestSpecBuilder()
                 .setBaseUri(ConfigReader.get("booking.baseUrl"))
                 .setContentType(ContentType.JSON)
-                .setAccept(ContentType.JSON)
+                //This API returns 418 unless Accept is exactly application/json
+                .addHeader("Accept", "application/json")
                 .log(LogDetail.METHOD)
                 .log(LogDetail.URI)
                 .build();
