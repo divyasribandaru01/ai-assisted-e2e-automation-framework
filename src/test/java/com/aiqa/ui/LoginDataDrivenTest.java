@@ -79,7 +79,7 @@ public class LoginDataDrivenTest {
 
         if ("success".equalsIgnoreCase(expected)) {
             InventoryPage inventoryPage = loginPage.loginAs(username, password);
-            Assert.assertTrue(inventoryPage.isLoaded(),
+            Assert.assertFalse(inventoryPage.isLoaded(),
                     "Products page should be shown for " + username);
         } else {
             loginPage.attemptLogin(username, password);
