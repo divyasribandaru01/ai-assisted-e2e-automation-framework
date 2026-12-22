@@ -5,13 +5,16 @@
 
 UI and API test automation in Java: Selenium, Cucumber, TestNG and REST Assured, running in parallel locally and in CI.
 
+**[View the live test report](https://divyasribandaru01.github.io/ai-assisted-e2e-automation-framework/)** (UI scenarios from the latest passing run)
+
 **Highlights**
-- **25 tests:** 11 Cucumber UI scenarios, 4 Excel-driven login tests, 10 API tests
+- **28 tests:** 11 Cucumber UI scenarios, 4 Excel-driven login tests, 13 API tests
 - **Cross-browser:** Chrome, Firefox and Edge in GitHub Actions
 - **Parallel execution:** 3 threads with a ThreadLocal driver; local run time dropped from 3m02s to 1m14s
 - **Flaky-test handling:** automatic retry with logging, and stale-element-safe clicks and cart reads
 - **Environments:** choose `qa` or `uat` with one flag
-- **Reports:** Extent and Cucumber HTML reports with a screenshot on failure
+- **API testing:** token login and a full create, read, update and delete flow
+- **Reports:** Extent report published to GitHub Pages; a screenshot is saved when a UI test fails
 - **AI-assisted development:** AI suggestions are reviewed, corrected and [logged](AI_USAGE.md)
 
 ## Tech stack
@@ -27,7 +30,7 @@ UI and API test automation in Java: Selenium, Cucumber, TestNG and REST Assured,
 | CI | GitHub Actions, Jenkins (`Jenkinsfile`) |
 | AI assistant | GitHub Copilot, with repository instructions and reusable prompts |
 
-Apps under test: [SauceDemo](https://www.saucedemo.com) (UI) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (API).
+Apps under test: [SauceDemo](https://www.saucedemo.com) (UI), [JSONPlaceholder](https://jsonplaceholder.typicode.com) and [Restful Booker](https://restful-booker.herokuapp.com) (API).
 
 ## Run it
 
@@ -59,14 +62,18 @@ After a run:
 - Sorting by price
 
 **API**
+- Booking lifecycle: log in, create, read, update, delete, and check it is gone
+- Security: update without a token is rejected, wrong password gets no token
 - GET, POST, PUT and DELETE, plus a 404 case
 - JSON schema validation, data-driven user checks, query-parameter filtering
 
 ## A bug the retry log caught
 
-The first cross-browser run was green, but Edge took 2m05s against 34s for Chrome. The retry log showed three tests had timed out while maximizing the window and passed only on the second attempt.
+The first cross-browser run was green, but Edge took 2m05s against 34s for Chrome. The retry log showed three tests had frozen for 30 seconds while maximizing the window and passed only on the second attempt.
 
-It also exposed a leak in `DriverFactory`: the driver was stored after the window was maximized, so a failure there left a browser that was never closed. The driver is now stored first, and headless runs skip the maximize step. The next successful run had no Edge retries.
+1. **A leak, fixed first.** `DriverFactory` stored the driver after maximizing the window, so a failure there left a browser that was never closed. The driver is now stored first.
+2. **The freeze came back** in a later run, this time while opening the site. The command was not the cause: each time, it was the first three Edge browsers on a new CI machine.
+3. **The fix:** the workflow now starts Edge once before the tests. Edge did not freeze in any of the next five runs.
 
 ## How it is organised
 
@@ -98,11 +105,11 @@ testng.xml                      test suite
 
 Settings are read in this order: command-line `-D` value, then the environment file, then `config.properties`.
 
-SauceDemo and JSONPlaceholder each have only one public site, so `qa` and `uat` currently point to the same URLs. The two files show how the framework switches environments.
+The apps under test each have only one public site, so `qa` and `uat` currently point to the same URLs. The two files show how the framework switches environments.
 
 ## CI
 
-- **GitHub Actions:** Chrome runs on every push and pull request. All three browsers run when test code or dependencies change on the main branch. Reports are attached to each run.
+- **GitHub Actions:** Chrome runs on every push and pull request. All three browsers run when test code or dependencies change on the main branch. Reports are attached to each run, and the Extent report is published to GitHub Pages after a passing run on the main branch.
 - **Jenkins:** the `Jenkinsfile` has choices for environment, browser and tags, publishes test results and archives the reports.
 - **Dependabot:** opens dependency updates as pull requests, which CI tests before they are merged.
 
