@@ -12,11 +12,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.time.Duration;
+import java.util.Map;
 
 public final class DriverFactory {
     private static final Logger LOGGER = LogManager.getLogger(DriverFactory.class);
 
-    private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
+    private static final ThreadLocal<WebDriver>DRIVER = new ThreadLocal<>();
 
     private DriverFactory() {
     }
@@ -35,14 +36,21 @@ public final class DriverFactory {
             case "edge" -> {
                 EdgeOptions options = new EdgeOptions();
                 if (headless) options.addArguments("--headless=new");
+                options.addArguments("--window-size=1920,1080", "--disable notifications",
+                                     "--no-sandbox", "--disable-dev-shm-usage");
+                //Stops Edge's password pop-ups from blocking clicks
+                options.setExperimentalOption("prefs", Map.of(
+                    "credentials_enable_service", false,
+                    "profile.password_manager_enabled", false,
+                    "profile.password_manager_leak_detection", false));
                 yield new EdgeDriver(options);
             }
             default -> {
                 ChromeOptions options = new ChromeOptions();
                 if (headless) options.addArguments("--headless=new");
                 options.addArguments("--window-size=1920,1080", "--disable-notifications",
-                        "--no-sandbox", "--disable-dev-shm-usage");
-                // Stops Chrome's "change your password" pop-up from blocking clicks
+                                     "--no-sandbox", "--disable-dev-shm-usage");
+                //Stops Chrome's "change your password" pop-up from blocking clicks
                 options.addArguments("--guest");
                 yield new ChromeDriver(options);
             }
@@ -51,7 +59,7 @@ public final class DriverFactory {
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
         driver.manage().window().maximize();
         DRIVER.set(driver);
-    }
+    }  
 
     public static WebDriver getDriver() {
         WebDriver driver = DRIVER.get();
@@ -59,7 +67,7 @@ public final class DriverFactory {
             throw new IllegalStateException("Driver not initialised. Did the @Before hook run?");
         }
         return driver;
-    }
+    } 
 
     public static void quitDriver() {
         WebDriver driver = DRIVER.get();
