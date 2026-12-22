@@ -8,7 +8,7 @@
     <artifactId>ai-assisted-e2e-automation</artifactId>
     <version>1.0.0</version>
     <name>AI-Assisted E2E Automation Framework</name>
-    <description>Selenium + TestNG + Cucumber + REST Assured framework built with GitHub Copilot</description>
+    <description>Selenium + TestNG + Cucumber + REST Assured test automation framework, AI-assisted</description>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
