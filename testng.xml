@@ -21,6 +21,7 @@
         <classes>
             <class name="com.aiqa.api.PostsApiTest"/>
             <class name="com.aiqa.api.UsersApiTest"/>
+            <class name="com.aiqa.api.BookingApiTest"/>
         </classes>
     </test>
 
