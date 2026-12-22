@@ -1,0 +1,45 @@
+# Jenkins Configuration as Code: users, tools and the pipeline job
+jenkins:
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  crumbIssuer:
+    standard:
+      excludeClientIPFromCrumb: true
+
+unclassified:
+  location:
+    url: "${PUBLIC_URL}"
+
+tool:
+  jdk:
+    installations:
+      - name: "JDK17"
+        home: "/opt/jdk17"
+  maven:
+    installations:
+      - name: "Maven3"
+        home: "/opt/maven"
+
+jobs:
+  - script: |
+      pipelineJob('e2e-tests') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework.git') }
+                branch('*/master')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
