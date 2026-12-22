@@ -61,7 +61,8 @@ public final class DriverFactory {
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
         if (!headless) {
             //Headless browsers already start at 1920x1080
-            driver.manage().window().maximize();
+                driver.manage().window().maximize();
+            }    
     }  
 
     public static WebDriver getDriver() {
