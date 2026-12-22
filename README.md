@@ -2,14 +2,16 @@
 
 [![E2E Tests](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/ci.yml)
 [![Cross-browser Tests](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/cross-browser.yml/badge.svg)](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/cross-browser.yml)
+[![Selenium Grid Tests](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/grid.yml/badge.svg)](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/grid.yml)
 
-UI and API test automation in Java: Selenium, Cucumber, TestNG and REST Assured, running in parallel locally and in CI.
+UI and API test automation in Java: Selenium, Cucumber, TestNG and REST Assured, running in parallel locally, in CI and on a Dockerised Selenium Grid.
 
 **[View the live test report](https://divyasribandaru01.github.io/ai-assisted-e2e-automation-framework/)** (UI scenarios from the latest passing run)
 
 **Highlights**
 - **28 tests:** 11 Cucumber UI scenarios, 4 Excel-driven login tests, 13 API tests
 - **Cross-browser:** Chrome, Firefox and Edge in GitHub Actions
+- **Selenium Grid:** the same tests run on a Docker Compose Grid with Chrome and Firefox nodes
 - **Parallel execution:** 3 threads with a ThreadLocal driver; local run time dropped from 3m02s to 1m14s
 - **Flaky-test handling:** automatic retry with logging, and stale-element-safe clicks and cart reads
 - **Environments:** choose `qa` or `uat` with one flag
@@ -27,6 +29,7 @@ UI and API test automation in Java: Selenium, Cucumber, TestNG and REST Assured,
 | API testing | REST Assured 5, JSON Schema validation |
 | Test data | Excel (Apache POI), TestNG data providers, Scenario Outlines |
 | Logging / reports | Log4j2, Extent Spark, Cucumber HTML/JSON |
+| Containers | Docker Compose, Selenium Grid 4 |
 | CI | GitHub Actions, Jenkins (`Jenkinsfile`) |
 | AI assistant | GitHub Copilot, with repository instructions and reusable prompts |
 
@@ -43,6 +46,15 @@ mvn clean test -Denv=uat                           # another environment
 mvn clean test -Dbrowser=firefox                   # chrome, firefox or edge
 mvn clean test "-Dcucumber.filter.tags=@smoke"     # smoke UI scenarios (Excel and API tests also run)
 mvn clean test -Dretry.count=0                     # switch retries off
+```
+
+On Selenium Grid (needs Docker):
+
+```bash
+docker compose up -d                                                # start the hub and both nodes
+mvn clean test -Dgrid.url=http://localhost:4444                     # Chrome node
+mvn clean test -Dgrid.url=http://localhost:4444 -Dbrowser=firefox   # Firefox node
+docker compose down                                                 # stop the Grid
 ```
 
 After a run:
@@ -81,12 +93,13 @@ The first cross-browser run was green, but Edge took 2m05s against 34s for Chrom
 .github/
   workflows/ci.yml              E2E tests on every push and pull request
   workflows/cross-browser.yml   same suite on Chrome, Firefox and Edge
+  workflows/grid.yml            same suite on Selenium Grid
   dependabot.yml                dependency update pull requests
   copilot-instructions.md       framework rules for Copilot
   prompts/                      reusable Copilot prompts
 src/test/java/com/aiqa/
   config/                       reads settings
-  driver/                       starts and stops browsers (ThreadLocal)
+  driver/                       starts browsers locally or on the Grid (ThreadLocal)
   pages/                        page objects
   stepdefinitions/              Cucumber steps and hooks
   runners/                      Cucumber + TestNG runner
@@ -99,6 +112,7 @@ src/test/resources/
   environments/                 qa and uat settings
   testdata/                     Excel test data
   schemas/                      JSON schemas
+docker-compose.yml              Selenium Grid: hub, Chrome node, Firefox node
 Jenkinsfile                     Jenkins pipeline
 testng.xml                      test suite
 ```
@@ -110,6 +124,7 @@ The apps under test each have only one public site, so `qa` and `uat` currently 
 ## CI
 
 - **GitHub Actions:** Chrome runs on every push and pull request. All three browsers run when test code or dependencies change on the main branch. Reports are attached to each run, and the Extent report is published to GitHub Pages after a passing run on the main branch.
+- **Selenium Grid:** a separate workflow starts the Grid with Docker Compose, waits for both nodes, and runs the suite on Chrome and Firefox. It runs when the Grid or driver code changes.
 - **Jenkins:** the `Jenkinsfile` has choices for environment, browser and tags, publishes test results and archives the reports.
 - **Dependabot:** opens dependency updates as pull requests, which CI tests before they are merged.
 
