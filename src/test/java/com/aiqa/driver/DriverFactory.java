@@ -36,7 +36,7 @@ public final class DriverFactory {
             case "edge" -> {
                 EdgeOptions options = new EdgeOptions();
                 if (headless) options.addArguments("--headless=new");
-                options.addArguments("--window-size=1920,1080", "--disable notifications",
+                options.addArguments("--window-size=1920,1080", "--disable-notifications",
                                      "--no-sandbox", "--disable-dev-shm-usage");
                 //Stops Edge's password pop-ups from blocking clicks
                 options.setExperimentalOption("prefs", Map.of(
