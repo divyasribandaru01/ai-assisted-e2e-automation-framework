@@ -1,70 +1,111 @@
 # AI-Assisted End-to-End Automation Framework
 
-UI + API test automation framework built with **GitHub Copilot** as an AI pair programmer.
+[![E2E Tests](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/ci.yml)
+[![Cross-browser Tests](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/cross-browser.yml/badge.svg)](https://github.com/divyasribandaru01/ai-assisted-e2e-automation-framework/actions/workflows/cross-browser.yml)
 
-| Layer | Tool |
+UI and API test automation in Java: Selenium, Cucumber, TestNG and REST Assured, running in parallel locally and in CI.
+
+**Highlights**
+- **25 tests:** 11 Cucumber UI scenarios, 4 Excel-driven login tests, 10 API tests
+- **Cross-browser:** Chrome, Firefox and Edge in GitHub Actions
+- **Parallel execution:** 3 threads with a ThreadLocal driver; local run time dropped from 3m02s to 1m14s
+- **Flaky-test handling:** automatic retry with logging, and stale-element-safe clicks and cart reads
+- **Environments:** choose `qa` or `uat` with one flag
+- **Reports:** Extent and Cucumber HTML reports with a screenshot on failure
+- **AI-assisted development:** AI suggestions are reviewed, corrected and [logged](AI_USAGE.md)
+
+## Tech stack
+
+| Area | Tool |
 |---|---|
 | Language / build | Java 17, Maven |
-| UI automation | Selenium 4 (Selenium Manager – no driver downloads) |
-| BDD | Cucumber 7 (Gherkin) |
-| Runner | TestNG |
-| API testing | REST Assured 5 + JSON Schema validation |
-| Design pattern | Page Object Model, ThreadLocal driver |
-| Reports | Cucumber HTML/JSON, Surefire, screenshots on failure |
-| CI | GitHub Actions |
-| **Gen AI** | **GitHub Copilot** – repo instructions, reusable prompt files, Chat, code review |
+| UI automation | Selenium 4, Page Object Model |
+| BDD / runner | Cucumber 7, TestNG |
+| API testing | REST Assured 5, JSON Schema validation |
+| Test data | Excel (Apache POI), TestNG data providers, Scenario Outlines |
+| Logging / reports | Log4j2, Extent Spark, Cucumber HTML/JSON |
+| CI | GitHub Actions, Jenkins (`Jenkinsfile`) |
+| AI assistant | GitHub Copilot, with repository instructions and reusable prompts |
 
-Apps under test: **SauceDemo** (https://www.saucedemo.com) and **JSONPlaceholder** API.
-
-## Project structure
-```
-.github/
-  copilot-instructions.md     <- rules Copilot follows in this repo
-  prompts/                    <- reusable Copilot prompt files
-  workflows/ci.yml            <- GitHub Actions pipeline
-src/test/java/com/aiqa/
-  config/ConfigReader.java
-  driver/DriverFactory.java
-  pages/                      <- BasePage, LoginPage, InventoryPage, CartPage, CheckoutPage
-  stepdefinitions/            <- Hooks, LoginSteps, CheckoutSteps
-  runners/TestRunner.java     <- Cucumber + TestNG runner
-  api/                        <- ApiBaseTest, PostsApiTest, UsersApiTest, Post POJO
-src/test/resources/
-  features/                   <- login.feature, checkout.feature
-  schemas/post-schema.json
-  config.properties
-testng.xml
-AI_USAGE.md                   <- how Copilot was used + AI mistakes caught in review
-```
+Apps under test: [SauceDemo](https://www.saucedemo.com) (UI) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (API).
 
 ## Run it
-Prerequisites: JDK 17+, Maven 3.9+, Chrome.
+
+You need JDK 17+, Maven 3.9+ and Chrome.
 
 ```bash
-mvn clean test                                   # everything (UI + API)
-mvn clean test -Dheadless=true                   # no browser window
-mvn clean test -Dbrowser=firefox                 # other browser (chrome/firefox/edge)
-mvn clean test -Dcucumber.filter.tags="@smoke"   # only smoke UI scenarios
-mvn clean test -Dtest=PostsApiTest               # only one API class
+mvn clean test                                     # everything, Chrome, qa
+mvn clean test -Dheadless=true                     # no browser window
+mvn clean test -Denv=uat                           # another environment
+mvn clean test -Dbrowser=firefox                   # chrome, firefox or edge
+mvn clean test "-Dcucumber.filter.tags=@smoke"     # smoke UI scenarios (Excel and API tests also run)
+mvn clean test -Dretry.count=0                     # switch retries off
 ```
 
-Reports after a run:
-- `target/cucumber-reports/report.html` – open in a browser (screenshots attached on failure)
-- `target/surefire-reports/index.html` – TestNG report
+After a run:
 
-## Test coverage
-**UI (Cucumber)**
-- Login: valid login, locked-out user, empty username/password, wrong credentials
-- Cart & checkout: add 2 products → cart → checkout → verify total → order confirmation
-- Checkout validation (missing first name), price sorting
+| Output | Location |
+|---|---|
+| Extent report | `target/extent-reports/SparkReport.html` |
+| Cucumber report | `target/cucumber-reports/report.html` |
+| Log file | `logs/automation.log` |
 
-**API (TestNG + REST Assured)**
-- GET list, GET by id + JSON schema, POST, PUT, DELETE, 404 negative case
-- Data-driven user checks with `@DataProvider`, query-parameter filtering
+## What is tested
 
-## How Copilot is used
-See **[AI_USAGE.md](AI_USAGE.md)** for the full log. In short:
-1. `.github/copilot-instructions.md` teaches Copilot the framework rules.
-2. Prompt files in `.github/prompts/` generate page objects, feature files and API tests.
-3. Copilot Chat is used to root-cause failing tests.
-4. Every generated class carries a `[Copilot]` note saying what was generated and what was changed in review.
+**UI**
+- Login: valid user, locked-out user, empty fields, wrong credentials
+- Cart: add, remove, badge count, empty cart
+- Checkout: full purchase with total check, missing first name
+- Sorting by price
+
+**API**
+- GET, POST, PUT and DELETE, plus a 404 case
+- JSON schema validation, data-driven user checks, query-parameter filtering
+
+## A bug the retry log caught
+
+The first cross-browser run was green, but Edge took 2m05s against 34s for Chrome. The retry log showed three tests had timed out while maximizing the window and passed only on the second attempt.
+
+It also exposed a leak in `DriverFactory`: the driver was stored after the window was maximized, so a failure there left a browser that was never closed. The driver is now stored first, and headless runs skip the maximize step. The next successful run had no Edge retries.
+
+## How it is organised
+
+```
+.github/
+  workflows/ci.yml              E2E tests on every push and pull request
+  workflows/cross-browser.yml   same suite on Chrome, Firefox and Edge
+  dependabot.yml                dependency update pull requests
+  copilot-instructions.md       framework rules for Copilot
+  prompts/                      reusable Copilot prompts
+src/test/java/com/aiqa/
+  config/                       reads settings
+  driver/                       starts and stops browsers (ThreadLocal)
+  pages/                        page objects
+  stepdefinitions/              Cucumber steps and hooks
+  runners/                      Cucumber + TestNG runner
+  ui/                           Excel data-driven login test
+  api/                          API tests
+  listeners/                    retry logic
+  utils/                        Excel reader
+src/test/resources/
+  features/                     Gherkin scenarios
+  environments/                 qa and uat settings
+  testdata/                     Excel test data
+  schemas/                      JSON schemas
+Jenkinsfile                     Jenkins pipeline
+testng.xml                      test suite
+```
+
+Settings are read in this order: command-line `-D` value, then the environment file, then `config.properties`.
+
+SauceDemo and JSONPlaceholder each have only one public site, so `qa` and `uat` currently point to the same URLs. The two files show how the framework switches environments.
+
+## CI
+
+- **GitHub Actions:** Chrome runs on every push and pull request. All three browsers run when test code or dependencies change on the main branch. Reports are attached to each run.
+- **Jenkins:** the `Jenkinsfile` has choices for environment, browser and tags, publishes test results and archives the reports.
+- **Dependabot:** opens dependency updates as pull requests, which CI tests before they are merged.
+
+## AI-assisted development
+
+AI speeds up the work, but its output is not trusted as it is. [AI_USAGE.md](AI_USAGE.md) records what Copilot was asked, what it got wrong and how it was fixed. For example, its first fix for a flaky cart test caught the stale-element error and threw it again, so the test would still have failed.
