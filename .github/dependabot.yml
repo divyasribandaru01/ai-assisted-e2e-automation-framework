@@ -11,6 +11,9 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: [ "version-update:semver-major" ]
+      # Surefire 3.6.0+ cannot read testng.xml suite files, so stay on 3.5.x
+      - dependency-name: "org.apache.maven.plugins:maven-surefire-plugin"
+        versions: [ "[3.6.0,)" ]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
