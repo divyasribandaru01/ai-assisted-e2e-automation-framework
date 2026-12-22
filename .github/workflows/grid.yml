@@ -1,0 +1,66 @@
+name: Selenium Grid Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - "docker-compose.yml"
+      - ".github/workflows/grid.yml"
+      - "src/test/java/com/aiqa/driver/**"
+
+jobs:
+  test:
+    name: grid-${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [ chrome, firefox ]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Start Selenium Grid
+        run: docker compose up -d
+
+      - name: Wait until both nodes have joined
+        run: |
+          for i in $(seq 1 60); do
+            NODES=$(curl -s http://localhost:4444/status | jq '[.value.nodes[]? | select(.availability == "UP")] | length' || echo 0)
+            echo "Nodes ready: ${NODES:-0}"
+            if [ "${NODES:-0}" = "2" ]; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Run tests on the Grid (${{ matrix.browser }})
+        run: mvn -B test -Dheadless=true -Dbrowser=${{ matrix.browser }} -Dgrid.url=http://localhost:4444
+
+      - name: Show Grid logs
+        if: always()
+        run: docker compose logs --tail=100
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: grid-reports-${{ matrix.browser }}
+          path: |
+            target/cucumber-reports/
+            target/extent-reports/
+            target/surefire-reports/
+            logs/
+
+      - name: Stop Selenium Grid
+        if: always()
+        run: docker compose down
