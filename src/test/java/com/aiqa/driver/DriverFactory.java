@@ -30,7 +30,7 @@ public final class DriverFactory {
         WebDriver driver = switch (browser) {
             case "firefox" -> {
                 FirefoxOptions options = new FirefoxOptions();
-                if (headless) options.addArguments("-headless");
+                if (headless) options.addArguments("-headless", "--width=1920", "--height=1080");
                 yield new FirefoxDriver(options);
             }
             case "edge" -> {
@@ -56,9 +56,12 @@ public final class DriverFactory {
             }
         };
 
-        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
-        driver.manage().window().maximize();
+        //Store the driver first, so quitDriver() can close the browser if a line below fails
         DRIVER.set(driver);
+        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
+        if (!headless) {
+            //Headless browsers already start at 1920x1080
+            driver.manage().window().maximize();
     }  
 
     public static WebDriver getDriver() {
