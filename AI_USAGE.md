@@ -2,7 +2,7 @@
 
 GitHub Copilot is integrated into this framework and used in day-to-day test development: adding tests, reviewing code and debugging CI failures. Every suggestion is reviewed and tested before it is kept.
 
-This log covers the GitHub Copilot sessions only. Other parts of the project were also built with AI assistance.
+This log covers the GitHub Copilot sessions only.
 
 ## 1. Setup that guides Copilot
 
